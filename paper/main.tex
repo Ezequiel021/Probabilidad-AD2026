@@ -73,7 +73,7 @@ La propagación del COVID-19 durante sus etapas iniciales estuvo caracterizada p
 
 Durante las primeras etapas de un brote, cuando la mayor parte de la población aún es susceptible, la propagación de una enfermedad puede representarse como una sucesión de generaciones de contagios. En este contexto, un proceso de Galton-Watson permite modelar el número de nuevos casos a partir de la cantidad aleatoria de contagios secundarios que produce cada persona infectada.
 
-Una elección habitual consiste en suponer que dicho número sigue una distribución Poisson. Aunque este modelo es sencillo, supone que la variabilidad entre individuos queda descrita únicamente por el azar. Sin embargo, estudios empíricos sobre brotes de SARS y COVID-19, como los de Lloyd-Smith et al. [2] y Endo et al. [3], muestran que la transmisión suele ser altamente heterogénea: muchas personas contagian a pocos individuos o a ninguno, mientras que una proporción reducida origina muchísimos casos secundarios. En ambos artículos se evidencia que el modelo Poisson se queda corto al no tomar en cuenta esa sobredispersión, por lo que proponen utilizar la distribución binomial negativa para representarla a través de un parámetro adicional.
+Una elección habitual consiste en suponer que dicho número sigue una distribución Poisson. Aunque este modelo es sencillo, supone que la variabilidad entre individuos queda descrita únicamente por el azar. Sin embargo, estudios empíricos sobre brotes de SARS y COVID-19, como los de Lloyd-Smith et al. \cite{lloydsmith2005} y Endo et al. \cite{endo2020}, muestran que la transmisión suele ser altamente heterogénea: muchas personas contagian a pocos individuos o a ninguno, mientras que una proporción reducida origina muchísimos casos secundarios. En ambos artículos se evidencia que el modelo Poisson se queda corto al no tomar en cuenta esa sobredispersión, por lo que proponen utilizar la distribución binomial negativa para representarla a través de un parámetro adicional.
 
 Tomando estos artículos como base, el objetivo de este proyecto es analizar y comparar ambos modelos de manera teórica y mediante simulaciones, manteniendo fijo el número promedio de contagios secundarios, denotado por \(R_0\). Vamos a ver cómo cambia la variabilidad del proceso ---reflejada en su esperanza y varianza--- y qué consecuencias tiene sobre la probabilidad de extinción de una cadena de transmisión. De esta manera, se busca mostrar por qué el promedio de contagios, por sí solo, no describe completamente el comportamiento de un brote.
 
@@ -175,7 +175,7 @@ Este modelo depende de un solo parámetro y supone que los individuos comparten 
 \[
 \begin{aligned}
 G(s)
-&=\sum_{j=0}^{\infty}e^{-R_0}\frac{R_0^j}{j!}s^j=e^{-R_0}\sum_{j=0}^{\infty}\frac{(R_0s)^j}{j!}=e^{-R_0}e^{-R_0s}=e^{R_0(s-1)}.
+&=\sum_{j=0}^{\infty}e^{-R_0}\frac{R_0^j}{j!}s^j=e^{-R_0}\sum_{j=0}^{\infty}\frac{(R_0s)^j}{j!}=e^{-R_0}e^{R_0s}=e^{R_0(s-1)}.
 \end{aligned}
 \]
 Al derivar,
@@ -194,7 +194,7 @@ En este modelo, la media y la varianza coinciden.
 \[
 e^{R_0(s-1)}=s.
 \]
-La solución \(s=1\) siempre existe. Si \(R_0\leq 1\), es la única solución en \([0,1]\), por lo que la probabilidad de extinción es \(q=1\). En cambio, si \(R_0>1\), existen dos soluciones en \([0,1]\): \(s=1\) y otra \(q\in(0,1)\). En este último caso, la probabilidad de extinción corresponde a la menor solución, es decir, \(q\), que generalmente se calcula mediante métodos numéricos.
+La solución \(s=1\) siempre existe. Si \(R_0\leq 1\), es la única solución en \([0,1]\), por lo que la probabilidad de extinción es \(\eta=1\). En cambio, si \(R_0>1\), existen dos soluciones en \([0,1]\): \(s=1\) y otra \(\eta\in(0,1)\). En este último caso, la probabilidad de extinción corresponde a la menor solución, es decir, \(\eta\), que generalmente se calcula mediante métodos numéricos.
 
 
 \subsection{Modelo binomial negativo}
@@ -246,7 +246,7 @@ lo que recupera la función generadora del modelo Poisson.
 \[
 \left(1+\frac{R_0}{k}(1-s)\right)^{-k}=s.
 \]
-Su solución depende del valor de \(R_0\). Cuando \(R_0\leq 1\), la única solución en \([0,1]\) es \(s=1\), por lo que la extinción ocurre con probabilidad uno. Si \(R_0>1\), existen dos soluciones en este intervalo: \(s=1\) y otra \(q\in(0,1)\). En este caso, la probabilidad de extinción corresponde a la menor solución $q$, que se obtiene generalmente mediante métodos numéricos.
+Su solución depende del valor de \(R_0\). Cuando \(R_0\leq 1\), la única solución en \([0,1]\) es \(s=1\), por lo que la extinción ocurre con probabilidad uno. Si \(R_0>1\), existen dos soluciones en este intervalo: \(s=1\) y otra \(\eta\in(0,1)\). En este caso, la probabilidad de extinción corresponde a la menor solución \(\eta\), que se obtiene generalmente mediante métodos numéricos.
 
 \subsection{Comparación con la misma media}
 
