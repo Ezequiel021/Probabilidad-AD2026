@@ -1,0 +1,14 @@
+((=- Plantilla para exportar sim.ipynb a PDF:
+     jupyter nbconvert --to pdf --execute --template-file plantilla_pdf.tex.j2 sim.ipynb -=))
+((*- extends 'index.tex.j2' -*))
+
+((* block packages *))
+((( super() )))
+    % La fuente monoespaciada por defecto no tiene η, σ, ≈, ≤, →, ∞...
+    \setmonofont{DejaVu Sans Mono}[Scale=MatchLowercase]
+((* endblock packages *))
+
+((* block date *))
+    \date{\number\day\ de \ifcase\month\or enero\or febrero\or marzo\or abril\or mayo\or junio\or
+          julio\or agosto\or septiembre\or octubre\or noviembre\or diciembre\fi\ de \number\year}
+((* endblock date *))

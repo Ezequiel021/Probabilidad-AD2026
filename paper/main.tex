@@ -10,8 +10,32 @@
 
 \usepackage[most]{tcolorbox}
 
+\usepackage{listings}
+\usepackage{needspace}
+\renewcommand{\lstlistingname}{Código}
+\lstset{
+    language=Python,
+    basicstyle=\ttfamily\small,
+    keywordstyle=\color{blue!70!black}\bfseries,
+    commentstyle=\color{gray}\itshape,
+    stringstyle=\color{red!60!black},
+    showstringspaces=false,
+    columns=fullflexible,
+    keepspaces=true,
+    breaklines=true,
+    frame=single,
+    rulecolor=\color{gray!50},
+    backgroundcolor=\color{gray!5},
+    xleftmargin=4pt, xrightmargin=4pt,
+    captionpos=t,
+    literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1
+             {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1 {Ñ}{{\~N}}1
+             {~}{{$\sim$}}1
+}
+
 \newtcolorbox{modi}{
     colback=yellow!10,
+
     colframe=orange!80!black,
     title=Pendiente de modificar,
     fonttitle=\bfseries,
@@ -73,7 +97,7 @@ La propagación del COVID-19 durante sus etapas iniciales estuvo caracterizada p
 
 Durante las primeras etapas de un brote, cuando la mayor parte de la población aún es susceptible, la propagación de una enfermedad puede representarse como una sucesión de generaciones de contagios. En este contexto, un proceso de Galton-Watson permite modelar el número de nuevos casos a partir de la cantidad aleatoria de contagios secundarios que produce cada persona infectada.
 
-Una elección habitual consiste en suponer que dicho número sigue una distribución Poisson. Aunque este modelo es sencillo, supone que la variabilidad entre individuos queda descrita únicamente por el azar. Sin embargo, estudios empíricos sobre brotes de SARS y COVID-19, como los de Lloyd-Smith et al. \cite{lloydsmith2005} y Endo et al. \cite{endo2020}, muestran que la transmisión suele ser altamente heterogénea: muchas personas contagian a pocos individuos o a ninguno, mientras que una proporción reducida origina muchísimos casos secundarios. En ambos artículos se evidencia que el modelo Poisson se queda corto al no tomar en cuenta esa sobredispersión, por lo que proponen utilizar la distribución binomial negativa para representarla a través de un parámetro adicional.
+Una elección habitual consiste en suponer que dicho número sigue una distribución Poisson. Aunque este modelo es sencillo, supone que la variabilidad entre individuos queda descrita únicamente por el azar. Sin embargo, estudios empíricos sobre brotes de SARS y COVID-19, como los de Lloyd-Smith et al. [2] y Endo et al. [3], muestran que la transmisión suele ser altamente heterogénea: muchas personas contagian a pocos individuos o a ninguno, mientras que una proporción reducida origina muchísimos casos secundarios. En ambos artículos se evidencia que el modelo Poisson se queda corto al no tomar en cuenta esa sobredispersión, por lo que proponen utilizar la distribución binomial negativa para representarla a través de un parámetro adicional.
 
 Tomando estos artículos como base, el objetivo de este proyecto es analizar y comparar ambos modelos de manera teórica y mediante simulaciones, manteniendo fijo el número promedio de contagios secundarios, denotado por \(R_0\). Vamos a ver cómo cambia la variabilidad del proceso ---reflejada en su esperanza y varianza--- y qué consecuencias tiene sobre la probabilidad de extinción de una cadena de transmisión. De esta manera, se busca mostrar por qué el promedio de contagios, por sí solo, no describe completamente el comportamiento de un brote.
 
@@ -143,7 +167,7 @@ De lo anterior se observa que la esperanza de $Z_n$ depende únicamente del prom
 
 De acuerdo con el valor de \(m=R_0\), el proceso se clasifica como subcrítico si \(m<1\), crítico si \(m=1\) y sobrecrítico si \(m>1\). En el primer caso, la esperanza tiende a cero; en el segundo permanece constante; y en el tercero crece exponencialmente. Esta clasificación describe el comportamiento del promedio, pero no determina por sí sola la trayectoria de una cadena particular.
 
-\subsection{Probabilidad de extinción}
+\subsection{Probabilidad de extinción}\label{sec:extincion}
 Retomando que
 \[
 G_{n+1}(s)=G_n(G(s))=G(G_n(s)),
@@ -175,7 +199,7 @@ Este modelo depende de un solo parámetro y supone que los individuos comparten 
 \[
 \begin{aligned}
 G(s)
-&=\sum_{j=0}^{\infty}e^{-R_0}\frac{R_0^j}{j!}s^j=e^{-R_0}\sum_{j=0}^{\infty}\frac{(R_0s)^j}{j!}=e^{-R_0}e^{R_0s}=e^{R_0(s-1)}.
+&=\sum_{j=0}^{\infty}e^{-R_0}\frac{R_0^j}{j!}s^j=e^{-R_0}\sum_{j=0}^{\infty}\frac{(R_0s)^j}{j!}=e^{-R_0}e^{-R_0s}=e^{R_0(s-1)}.
 \end{aligned}
 \]
 Al derivar,
@@ -194,10 +218,10 @@ En este modelo, la media y la varianza coinciden.
 \[
 e^{R_0(s-1)}=s.
 \]
-La solución \(s=1\) siempre existe. Si \(R_0\leq 1\), es la única solución en \([0,1]\), por lo que la probabilidad de extinción es \(\eta=1\). En cambio, si \(R_0>1\), existen dos soluciones en \([0,1]\): \(s=1\) y otra \(\eta\in(0,1)\). En este último caso, la probabilidad de extinción corresponde a la menor solución, es decir, \(\eta\), que generalmente se calcula mediante métodos numéricos.
+La solución \(s=1\) siempre existe. Si \(R_0\leq 1\), es la única solución en \([0,1]\), por lo que la probabilidad de extinción es \(q=1\). En cambio, si \(R_0>1\), existen dos soluciones en \([0,1]\): \(s=1\) y otra \(q\in(0,1)\). En este último caso, la probabilidad de extinción corresponde a la menor solución, es decir, \(q\), que generalmente se calcula mediante métodos numéricos.
 
 
-\subsection{Modelo binomial negativo}
+\subsection{Modelo binomial negativo}\label{sec:binneg}
 
 La transmisión de enfermedades infecciosas puede presentar una variabilidad mayor que la descrita por el modelo Poisson: muchos individuos no generan contagios, mientras que unos pocos producen un número elevado de casos secundarios. Este fenómeno se conoce como \emph{sobredispersión} y puede modelarse mediante una distribución binomial negativa \cite{lloydsmith2005,endo2020}.
 
@@ -246,9 +270,10 @@ lo que recupera la función generadora del modelo Poisson.
 \[
 \left(1+\frac{R_0}{k}(1-s)\right)^{-k}=s.
 \]
-Su solución depende del valor de \(R_0\). Cuando \(R_0\leq 1\), la única solución en \([0,1]\) es \(s=1\), por lo que la extinción ocurre con probabilidad uno. Si \(R_0>1\), existen dos soluciones en este intervalo: \(s=1\) y otra \(\eta\in(0,1)\). En este caso, la probabilidad de extinción corresponde a la menor solución \(\eta\), que se obtiene generalmente mediante métodos numéricos.
+Su solución depende del valor de \(R_0\). Cuando \(R_0\leq 1\), la única solución en \([0,1]\) es \(s=1\), por lo que la extinción ocurre con probabilidad uno. Si \(R_0>1\), existen dos soluciones en este intervalo: \(s=1\) y otra \(q\in(0,1)\). En este caso, la probabilidad de extinción corresponde a la menor solución $q$, que se obtiene generalmente mediante métodos numéricos.
 
 \subsection{Comparación con la misma media}
+\label{sec:comparacion}
 
 Al fijar el mismo \(R_0\), ambos modelos tienen \(\E[Z_n]=R_0^n\) y la misma clasificación en los regímenes subcrítico, crítico y sobrecrítico. La diferencia se encuentra en la varianza de la descendencia:
 \[
@@ -265,8 +290,203 @@ En consecuencia, la binomial negativa produce trayectorias más variables. Esta 
 
 \section{Resultados teóricos y simulación}
 
+\subsection{Diseño de las simulaciones}\label{sec:diseno}
+
+Para contrastar los resultados teóricos de la sección anterior simulamos ambos modelos en Python (NumPy). Los parámetros base son los estimados por Endo et al.\ \cite{endo2020} para la transmisión de COVID-19 en etapas tempranas: \(R_0=2.5\) y \(k=0.1\). Para el estudio de la probabilidad de extinción variamos además \(R_0\in\{0.8,\,1.5,\,2.5,\,3.5\}\) ---un caso subcrítico y los escenarios considerados por Hellewell et al.\ \cite{hellewell2020}--- y \(k\in\{0.1,\,0.5,\,1\}\), junto con el modelo Poisson, que corresponde al límite \(k\to\infty\). En todos los casos cada cadena de transmisión comienza con un solo infectado, \(Z_0=1\).
+
+Simular cada uno de los \(Z_n\) contagios por separado resulta muy costoso cuando la población crece. En su lugar aprovechamos que ambas familias son cerradas bajo sumas independientes: si \(X_1,\dots,X_z\) son independientes con distribución \(\mathrm{Poisson}(R_0)\), entonces \(\sum_{i=1}^{z}X_i\sim\mathrm{Poisson}(zR_0)\); y si tienen distribución binomial negativa con parámetros \((k,p)\), su suma es binomial negativa con parámetros \((zk,p)\). Esto se sigue de que la función generadora de la suma es \(G(s)^z\). Así, cada generación se obtiene con una sola muestra:
+\[
+Z_{n+1}\mid Z_n=z\;\sim\;\mathrm{Poisson}(zR_0)
+\qquad\text{o}\qquad
+Z_{n+1}\mid Z_n=z\;\sim\;\mathrm{BN}\!\left(zk,\;\tfrac{k}{k+R_0}\right).
+\]
+Cuando \(Z_n\) supera \(10^{12}\) usamos la aproximación normal \(Z_{n+1}\approx\mathcal N(R_0Z_n,\,\sigma^2Z_n)\), justificada por el teorema central del límite; esto solo ocurre en cadenas que ya no pueden extinguirse en la práctica, por lo que no afecta las estimaciones de extinción. Todas las simulaciones usan una semilla fija para que los resultados sean reproducibles.
+
+\subsection{Implementación en Python}\label{sec:implementacion}
+
+A continuación presentamos las partes centrales del código utilizado. El código completo, incluido el de las gráficas, está en el cuaderno de Jupyter que acompaña a este trabajo.
+
+\textbf{Modelos de descendencia.} Cada modelo se representa con un diccionario que guarda su media \(m\), su varianza \(\sigma^2\), su función generadora \(G\) y una función que muestrea el total de contagios producidos por \(z\) infectados, usando la cerradura bajo sumas de la sección anterior. NumPy parametriza la binomial negativa como el número de fracasos antes de \(n\) éxitos con probabilidad de éxito \(p\), que coincide con la Sección~\ref{sec:binneg} al tomar \(n=k\) (que puede ser real) y \(p=k/(k+R_0)\).
+
+\needspace{8\baselineskip}
+\begin{lstlisting}[caption={Definición de los modelos Poisson y binomial negativo.}, label={lst:modelos}]
+def modelo_poisson(R_0):
+    return dict(
+        m=R_0, var=R_0,
+        # suma de z variables Poisson(R_0) independientes = Poisson(z R_0)
+        muestrear=lambda Z, rng: rng.poisson(R_0 * Z),
+        fgp=lambda s: np.exp(R_0 * (s - 1)),
+    )
+
+def modelo_binomial_negativa(R_0, k):
+    p = k / (k + R_0)
+    return dict(
+        m=R_0, var=R_0 * (1 + R_0 / k),
+        # suma de z variables BN(k, p) independientes = BN(z k, p)
+        muestrear=lambda Z, rng: rng.negative_binomial(k * Z, p),
+        fgp=lambda s: (1 + R_0 / k * (1 - s)) ** (-k),
+    )
+\end{lstlisting}
+
+\textbf{Simulación del proceso.} La función del Código~\ref{lst:simular} simula muchas cadenas a la vez: \texttt{Z} es un vector con una entrada por cadena, y en cada generación se calcula \(Z_{n+1}\) para todas las cadenas vivas con una sola llamada al generador de números aleatorios. Las cadenas extintas permanecen en cero. Los tamaños se guardan como números de punto flotante, porque en una cadena sobrecrítica \(Z_n\) puede superar el máximo de un entero de 64 bits (aproximadamente \(9.2\times10^{18}\)); por encima de \(10^{12}\) se usa la aproximación normal descrita en la Sección~\ref{sec:diseno}.
+
+\needspace{8\baselineskip}
+\begin{lstlisting}[caption={Simulación vectorizada de un proceso de Galton-Watson.}, label={lst:simular}]
+def simular_bgw(modelo, num_tray, num_gen, Z_0, rng, umbral=1e12):
+    """Devuelve un arreglo (num_tray, num_gen + 1) con Z_0, ..., Z_num_gen."""
+    tray = np.empty((num_tray, num_gen + 1))
+    Z = np.full(num_tray, float(Z_0))
+    for t in range(num_gen + 1):
+        tray[:, t] = Z
+        if t == num_gen:
+            break
+        grande = Z > umbral
+        chico = (Z > 0) & ~grande       # las cadenas extintas se quedan en 0
+        Z = np.zeros(num_tray)
+        Z[chico] = modelo["muestrear"](tray[chico, t], rng)
+        Zg = tray[grande, t]            # aproximación normal (TCL)
+        Z[grande] = rng.normal(modelo["m"] * Zg, np.sqrt(modelo["var"] * Zg))
+    return tray
+\end{lstlisting}
+
+\textbf{Probabilidad de extinción teórica.} El Código~\ref{lst:eta} implementa la iteración \(\eta_{n+1}=G(\eta_n)\) con \(\eta_0=0\) de la Sección~\ref{sec:extincion}. Con un número fijo de pasos \(n\) devuelve \(\eta_n=\P(Z_n=0)\); sin él, itera hasta que dos valores consecutivos difieren en menos de \(10^{-14}\) y devuelve \(\eta\), la menor raíz de \(G(s)=s\). Cuando \(Z_0>1\), las \(Z_0\) cadenas iniciales son independientes y el resultado se eleva a la potencia \(Z_0\).
+
+\needspace{8\baselineskip}
+\begin{lstlisting}[caption={Cálculo de \(\eta_n\) y de \(\eta\) iterando la función generadora.}, label={lst:eta}]
+def eta_teorica(modelo, n=None, Z_0=1, tol=1e-14):
+    s, i = 0.0, 0
+    while n is None or i < n:
+        s_nuevo = modelo["fgp"](s)
+        i += 1
+        if n is None and abs(s_nuevo - s) < tol:
+            s = s_nuevo
+            break
+        s = s_nuevo
+    return s ** Z_0
+\end{lstlisting}
+
+\textbf{Estimación de la probabilidad de extinción.} Finalmente, el Código~\ref{lst:barrido} recorre las combinaciones de \(R_0\) y \(k\) del Cuadro~\ref{tab:extincion}. Para cada una simula \(10\,000\) cadenas durante 50 generaciones y estima \(\eta\) como la proporción de cadenas con \(Z_{50}=0\), junto con su error estándar \(\sqrt{\hat\eta(1-\hat\eta)/N}\). El valor \(k=\infty\) representa al modelo Poisson.
+
+\needspace{8\baselineskip}
+\begin{lstlisting}[caption={Estimación de \(\eta\) por simulación para cada combinación de parámetros.}, label={lst:barrido}]
+valores_R0 = [0.8, 1.5, 2.5, 3.5]
+valores_k = [0.1, 0.5, 1.0, np.inf]
+num_sim, num_gen, Z_0 = 10_000, 50, 1
+rng = np.random.default_rng(seed=67)    # semilla fija: resultados reproducibles
+
+for k in valores_k:
+    for R_0 in valores_R0:
+        mod = (modelo_poisson(R_0) if np.isinf(k)
+               else modelo_binomial_negativa(R_0, k))
+        tray = simular_bgw(mod, num_sim, num_gen, Z_0, rng)
+        eta_sim = (tray[:, -1] == 0).mean()
+        error_est = np.sqrt(eta_sim * (1 - eta_sim) / num_sim)
+        print(R_0, k, eta_teorica(mod), eta_sim, error_est)
+\end{lstlisting}
+
+\subsection{Trayectorias individuales}
+
+La Figura~\ref{fig:trayectorias} muestra 25 cadenas simuladas de cada modelo durante 12 generaciones, en escala logarítmica. Con hijos Poisson, 23 de las 25 cadenas crecen y todas lo hacen siguiendo de cerca la media teórica \(\E[Z_n]=R_0^n\). Con la binomial negativa el panorama es opuesto: 22 de las 25 cadenas se extinguen, 19 de ellas en la primera generación, porque el caso inicial no contagió a nadie. Las tres que sobreviven, en cambio, alcanzan tamaños comparables o mayores a los del modelo Poisson. Esto es consistente con la teoría: como \(\E[Z_n]=R_0^n\) en ambos modelos, se tiene \(\E[Z_n\mid Z_n>0]=R_0^n/(1-\eta_n)\), y para \(n=12\) el factor \(1/(1-\eta_n)\) vale aproximadamente \(7.2\) en la binomial negativa y \(1.1\) en el Poisson. Las pocas cadenas que escapan de la extinción ---típicamente gracias a algún superpropagador--- compensan a todas las que se extinguen.
+
+Esto ilustra el resultado de la Sección~\ref{sec:comparacion}: ambos modelos tienen la misma media, pero con \(k=0.1\) la varianza de la descendencia es \(\Var(X)=R_0(1+R_0/k)=65\), frente a \(2.5\) en el modelo Poisson. La masa de probabilidad se concentra en \(X=0\) ---\(\P(X=0)=G(0)\approx0.722\) en la binomial negativa contra \(e^{-2.5}\approx0.082\) en el Poisson--- y en una cola larga de valores grandes.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\linewidth]{figuras/trayectorias_poisson.pdf}\\[2mm]
+    \includegraphics[width=0.82\linewidth]{figuras/trayectorias_binneg.pdf}
+    \caption{Veinticinco trayectorias simuladas de cada modelo con \(R_0=2.5\) y \(Z_0=1\). Arriba: descendencia Poisson. Abajo: descendencia binomial negativa con \(k=0.1\). Las cruces marcan la última generación con infectados de las cadenas que se extinguen; la anotación \(\times19\) indica que 19 cadenas se extinguieron en la primera generación. La línea discontinua es la media teórica \(R_0^n\).}
+    \label{fig:trayectorias}
+\end{figure}
+
 \subsection{Probabilidades de extinción}
 
+Para cada combinación de parámetros simulamos \(10\,000\) cadenas durante 50 generaciones y estimamos la probabilidad de extinción como la proporción de cadenas con \(Z_{50}=0\). El valor teórico \(\eta\) se obtuvo iterando \(\eta_{n+1}=G(\eta_n)\) desde \(\eta_0=0\) hasta la convergencia, lo que da la menor raíz de \(G(s)=s\) en \([0,1]\). El Cuadro~\ref{tab:extincion} y la Figura~\ref{fig:eta} muestran los resultados.
+
+\begin{table}[H]
+    \centering
+    \caption{Probabilidad de extinción \(\eta\): valor teórico y, entre paréntesis, proporción de cadenas extintas en \(10\,000\) simulaciones de 50 generaciones con \(Z_0=1\). El error estándar de cada estimación es a lo más \(0.005\).}
+    \label{tab:extincion}
+    \vspace{1mm}
+    \begin{tabular}{ccccc}
+        \toprule
+        & \multicolumn{3}{c}{Binomial negativa} & \\
+        \cmidrule(lr){2-4}
+        \(R_0\) & \(k=0.1\) & \(k=0.5\) & \(k=1\) & Poisson \\
+        \midrule
+        0.8 & 1 \;(1.000) & 1 \;(1.000) & 1 \;(1.000) & 1 \;(1.000) \\
+        1.5 & 0.932 \;(0.931) & 0.768 \;(0.771) & 0.667 \;(0.666) & 0.417 \;(0.420) \\
+        2.5 & 0.861 \;(0.862) & 0.558 \;(0.559) & 0.400 \;(0.406) & 0.107 \;(0.107) \\
+        3.5 & 0.820 \;(0.818) & 0.456 \;(0.454) & 0.286 \;(0.291) & 0.034 \;(0.034) \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\linewidth]{figuras/eta_vs_R0.pdf}
+    \caption{Probabilidad de extinción en función de \(R_0\) para distintos valores de \(k\). Las curvas son los valores teóricos y los puntos, las proporciones observadas en las simulaciones.}
+    \label{fig:eta}
+\end{figure}
+
+Las 16 estimaciones difieren de los valores teóricos en menos de 1.5 errores estándar. Se aprecian tres hechos:
+\begin{itemize}
+    \item En el caso subcrítico (\(R_0=0.8\)) todas las cadenas se extinguen, sin importar la distribución, como predice la teoría para \(m\leq1\).
+    \item En el caso sobrecrítico, para un mismo \(R_0\), la probabilidad de extinción crece conforme \(k\) disminuye. Con los parámetros de COVID-19 (\(R_0=2.5\), \(k=0.1\)), el modelo binomial negativo predice que el \(86\%\) de las cadenas iniciadas por un solo caso se extinguen por sí mismas, mientras que el modelo Poisson predice solo el \(11\%\).
+    \item El efecto de la sobredispersión es tan fuerte que una binomial negativa con \(k=0.1\) y \(R_0=3.5\) se extingue con mayor probabilidad (\(0.82\)) que un modelo Poisson con \(R_0=1.5\) (\(0.42\)). Es decir, \(R_0\) por sí solo no determina el riesgo de que un caso importado desencadene un brote.
+\end{itemize}
+
+\subsection{Extinción por generación}
+
+Para ver \emph{cuándo} se extinguen las cadenas, simulamos \(10\,000\) cadenas de cada modelo con \(R_0=2.5\) durante 10 generaciones y registramos la generación en que cada una llegó a cero por primera vez. El número esperado de cadenas que se extinguen exactamente en la generación \(n\) es \(10\,000\,(\eta_n-\eta_{n-1})\), con \(\eta_n=G_n(0)\). La Figura~\ref{fig:generaciones} compara ambos.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.82\linewidth]{figuras/extinciones_por_generacion.pdf}
+    \caption{Número de cadenas, de \(10\,000\) por modelo, que se extinguen por primera vez en cada generación, con \(R_0=2.5\) y \(Z_0=1\). Las marcas negras indican el valor esperado según la función generadora.}
+    \label{fig:generaciones}
+\end{figure}
+
+En el modelo Poisson se extinguieron 1\,085 cadenas (\(10.85\%\)) y en el binomial negativo 8\,614 (\(86.14\%\)), frente a los valores teóricos \(\eta_{10}\approx10.74\%\) y \(86.07\%\). En ambos casos la extinción ocurre casi siempre al inicio: el \(95\%\) de las extinciones sucede en las dos primeras generaciones. Esto refleja que una cadena sobrecrítica que logra crecer un poco difícilmente desaparece después, porque se necesitaría que todos sus infectados dejaran de contagiar a la vez. Para la binomial negativa, 7\,242 cadenas terminaron en la primera generación, cerca de las \(7\,219\) esperadas según \(\P(X=0)\approx0.722\).
+
+\subsection{Variabilidad del número de infectados}
+
+Finalmente, comprobamos la relación \(\Var_{\mathrm{BN}}(Z_n)/\Var_{\mathrm{Poisson}}(Z_n)=1+R_0/k\) de la Sección~\ref{sec:comparacion}. Con \(R_0=2.5\) y \(k=0.1\) el cociente teórico es 26. Como la varianza de la binomial negativa está dominada por pocas cadenas muy grandes, su estimación converge lentamente, por lo que usamos \(200\,000\) cadenas por modelo. El Cuadro~\ref{tab:varianza} muestra que las varianzas empíricas reproducen las fórmulas de la Sección 3.3 y que su cociente se mantiene en torno a 26 en todas las generaciones.
+
+\begin{table}[H]
+    \centering
+    \caption{Varianza de \(Z_n\) con \(R_0=2.5\), \(k=0.1\) y \(Z_0=1\): valores teóricos y estimados con \(200\,000\) cadenas por modelo.}
+    \label{tab:varianza}
+    \vspace{1mm}
+    \begin{tabular}{crrrrr}
+        \toprule
+        & \multicolumn{2}{c}{Poisson} & \multicolumn{2}{c}{Binomial negativa} & \\
+        \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+        \(n\) & Teórica & Simulada & Teórica & Simulada & Cociente simulado \\
+        \midrule
+        1 & 2.5 & 2.49 & 65 & 65.04 & 26.12 \\
+        2 & 21.88 & 21.78 & 568.8 & 562.8 & 25.83 \\
+        3 & 152.3 & 151.4 & 3\,961 & 3\,923 & 25.91 \\
+        4 & 991.2 & 985.6 & 25\,771 & 25\,681 & 26.05 \\
+        5 & 6\,293 & 6\,256 & 163\,611 & 163\,712 & 26.17 \\
+        6 & 39\,574 & 39\,327 & 1\,028\,915 & 1\,027\,883 & 26.14 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+En conjunto, las simulaciones confirman que fijar \(R_0\) determina la media del proceso, pero no su comportamiento típico: con la sobredispersión estimada para COVID-19, la mayoría de las cadenas se extingue de inmediato y unas pocas originan brotes grandes, un patrón que el modelo Poisson no puede reproducir.
+
+\section{Conclusiones}
+Al inicio de este trabajo, y en conjunto con las referencias consultadas, supusimos que el modelo que sigue una distribución Binomial Negativa describiría mejor el cómo se comporta el COVID en etapas tempranas, sin embargo, parte de los resultados obtenidos eran distintos a los esperados.
+como vimos, la Poisson y la Binomial negativa comparten esperanzas, que para $R_0$ fijo son la misma, pero al ver las varianzas de cada una, mientras que la Poisson era nuevamente $R_0$, para la Binomial negativa teníamos la expresión 
+$$R_0\left(1+\frac{R_0}{k}\right).$$
+
+Esta diferencia ya nos hablaba de como para el modelo Poisson los datos están apegados al comportamiento esperado, mientras que para la Binomial Negativa, dado $R_0$ fijo, una alta dispersión hace que la varianza crezca, pues a mayor dispersión, $k$ se vuelve más pequeño, y con esto, la varianza según la Binomial negativa muestra que los datos se comportan menos estables y con más variaciones.
+
+Juntando estos resultados, al calcular las probabilidades de extinción observamos que para la Poisson era una probabilidad bastante baja, aproximadamente un $11\%$, mientras que para la Binomial Negativa, este porcentaje era considerablemente mayor, aproximadamente un $86\%$. Analizando conjuntamente estos resultados con las simulaciones, nos percatamos de cómo un modelo simple como el Poisson, al comportarse de manera sencilla, era predecible y fácilmente sobrevivía al tener este $R_0=2.5$, pues la diferencia entre cada individuo se debía meramente al azar. Por otra parte, un modelo más complejo como el Binomial negativo, al considerar el parámetro de la dispersión que tiene un sentido dentro del contexto de una enfermedad, reflejaba como en general, gran parte de los brotes se extinguían en un tiempo corto, mientras que pocos de ellos sobrevivían pero, al menos en las simulaciones, muy por encima de la media estimada.
+
+Toda la información obtenida, al contrastarla con la evidencia existente, podemos asegurar que, aunque estos modelos no son completamente fieles a la realidad de la propagación de una enfermedad pues no consideran varios factores adicionales, el modelo que sigue una distribución Binomial Negativa se apega más a cómo se desarrolla realmente una enfermedad como el COVID-19, incorporando un parámetro que describe un comportamiento real dentro de una epidemia.
+
+Finalmente, dado todo lo visto en este trabajo, para dos modelos que tienen el mismo $R_0$ se presentan probabilidades de extinción y variabilidad de los datos sumamente distintos. Se observó que el compartir la esperanza $R_0$ no determina la propagación de una enfermedad, pues es necesario considerar el comportamiento para poder describirla mejor, lo cual el modelo Poisson, por su simplicidad, es incapaz de hacer, mientras que el Binomial negativo lo logra al considerar la dispersión.
 
 \section{Referencias}
 
@@ -302,5 +522,18 @@ Feasibility of controlling COVID-19 outbreaks by isolation of cases and contacts
 \textit{The Lancet Global Health}, 8(4):e488--e496, 2020.
 
 \end{thebibliography}
+
+\section{Uso de IA}
+Para este proyecto se hizo uso de un asistente de IA generativa, en particular utilizamos el modelo Gemini 4 Neon. Se utilizó con el propósito de agilizar el flujo de trabajo al momento de realizar consultas para la comprensión de los temas, conceptos y referencias utilizados durante el proyecto, así como para resolver problemas relacionados con bugs del código para las simulaciones (sobre todo para lidiar con la sintaxis de Python puesto que tenemos experiencia limitada con el lenguaje). En partícular, estas herramientas se usaron para la parte del planteamiento matemático del proyecto, así como para realizar las simulaciones correspondientes (se generó código). No se utilizaron herramientas de IA para redactar las conclusiones e inferencias con respecto a las simulaciones.
+
+Para todo resultado obtenido de la interacción con dichas herramientas, se consultaron partes específicas de las referencias con detenimiento, y no se redacto nada en los documentos finales sin antes corregirlo y escribirlo de manera independiente. Para las simulaciones se actualizó el código hasta que pudiera compilar de manera satisfactoria y devolver resultados que fueran coherentes con la teoría desarrollada a lo largo del documento.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.32\linewidth]{EvidenciaIA1.png}\hfill
+    \includegraphics[width=0.32\linewidth]{EvidenciaIA2.png}
+    \caption{Evidencias del uso de IA durante el proyecto.}
+    \label{fig:evidencia_ia}
+\end{figure}
 
 \end{document}
